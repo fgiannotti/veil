@@ -68,7 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <main className="mx-auto max-w-3xl px-4 py-6">{children}</main>
         <footer className="mx-auto max-w-3xl space-y-3 px-4 py-8 text-xs text-ink/50">
           <nav className="flex flex-wrap gap-x-4 gap-y-2" aria-label="Pie de página">
-            <Link href="/como-funciona" className="hover:text-ink">
+            <Link href="/how-it-works" className="hover:text-ink">
               Cómo funciona
             </Link>
             <Link href="/companies" className="hover:text-ink">

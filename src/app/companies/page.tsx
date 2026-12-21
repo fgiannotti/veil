@@ -47,7 +47,7 @@ export default async function CompaniesPage() {
             <>
               {" "}
               Para ver los sueldos necesitás una cuenta con al menos un sueldo publicado.{" "}
-              <Link href="/como-funciona" className="underline">
+              <Link href="/how-it-works" className="underline">
                 Cómo funciona
               </Link>
               .

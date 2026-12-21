@@ -32,7 +32,7 @@ export function SiteHeader({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin: 
             </>
           ) : (
             <>
-              <Link href="/como-funciona" className="text-ink/70 hover:text-ink">
+              <Link href="/how-it-works" className="text-ink/70 hover:text-ink">
                 cómo funciona
               </Link>
               <Link href="/companies" className="text-ink/70 hover:text-ink">

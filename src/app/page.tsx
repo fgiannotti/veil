@@ -38,7 +38,7 @@ export default async function HomePage() {
         <p className="max-w-prose text-sm text-ink/70">
           Bench también publica benchmarks salariales de empresas verificadas del
           mercado tech argentino.{" "}
-          <Link href="/como-funciona" className="underline hover:text-ink">
+          <Link href="/how-it-works" className="underline hover:text-ink">
             Cómo funciona
           </Link>
           {" · "}

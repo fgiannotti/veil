@@ -12,7 +12,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 1,
     },
     {
-      url: `${SITE_URL}/como-funciona`,
+      url: `${SITE_URL}/how-it-works`,
       lastModified: now,
       changeFrequency: "monthly",
       priority: 0.9,
