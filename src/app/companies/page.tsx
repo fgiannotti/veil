@@ -1,6 +1,21 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { auth } from "@/server/auth";
 import { listKnownCompanies } from "@/server/companies/domains";
+import { SITE_NAME } from "@/lib/site";
+
+export const metadata: Metadata = {
+  title: "Empresas verificadas",
+  description:
+    "Listado de empresas tech con dominio laboral verificado en Bench. Compará medianas salariales y posición de mercado en Argentina.",
+  alternates: { canonical: "/companies" },
+  openGraph: {
+    title: `Empresas verificadas | ${SITE_NAME}`,
+    description:
+      "Empresas tech con sueldos verificados. Mediana salarial y posición frente al mercado argentino.",
+    url: "/companies",
+  },
+};
 
 export default async function CompaniesPage() {
   const session = await auth();
@@ -11,22 +26,35 @@ export default async function CompaniesPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="text-xl font-semibold">Empresas verificadas</h1>
-      <p className="text-sm text-ink/70">
-        Elegí una empresa para ver su mediana y en qué lugar queda frente al resto del mercado.
-        {loggedIn ? (
-          <>
-            {" "}
-            Para el agregado de todas las empresas, usá{" "}
-            <Link href="/benchmark" className="underline">
-              la vista general
-            </Link>
-            .
-          </>
-        ) : (
-          <> Para ver los sueldos necesitás una cuenta con al menos un sueldo publicado.</>
-        )}
-      </p>
+      <header className="space-y-2">
+        <h1 className="text-xl font-semibold">Empresas verificadas</h1>
+        <p className="text-sm text-ink/70">
+          Empresas con dominio laboral reconocido en Bench. Los sueldos se publican
+          de forma anónima y solo se muestran agregados cuando hay datos suficientes.
+        </p>
+        <p className="text-sm text-ink/70">
+          Elegí una empresa para ver su mediana y en qué lugar queda frente al resto del mercado.
+          {loggedIn ? (
+            <>
+              {" "}
+              Para el agregado de todas las empresas, usá{" "}
+              <Link href="/benchmark" className="underline">
+                la vista general
+              </Link>
+              .
+            </>
+          ) : (
+            <>
+              {" "}
+              Para ver los sueldos necesitás una cuenta con al menos un sueldo publicado.{" "}
+              <Link href="/como-funciona" className="underline">
+                Cómo funciona
+              </Link>
+              .
+            </>
+          )}
+        </p>
+      </header>
       <ul className="divide-y divide-ink/10">
         {companies.map((c) => {
           const target = `/benchmark?company=${c.domain}`;

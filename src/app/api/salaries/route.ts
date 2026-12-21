@@ -12,8 +12,12 @@ import { clientIp, rateLimit, rateLimitedResponse } from "@/server/rate-limit";
 import { normalizeTagList } from "@/lib/benefit-tags";
 import { upsertBenefitTags } from "@/server/tags";
 import { resolveNetArs } from "@/server/salaries/resolve-net-ars";
+import {
+  salaryCreateBlocked,
+  salaryCreateCooldownMessage,
+} from "@/server/salaries/create-cooldown";
 
-const MAX_ENTRIES_PER_MONTH = 1;
+const MAX_ENTRIES_PER_PAYMENT_MONTH = 1;
 
 export async function GET() {
   const session = await auth();
@@ -86,6 +90,26 @@ export async function POST(req: Request) {
     );
   }
 
+  const [lastCreated] = await db
+    .select({ createdAt: salaryEntries.createdAt })
+    .from(salaryEntries)
+    .where(eq(salaryEntries.profileId, session.profileId))
+    .orderBy(desc(salaryEntries.createdAt))
+    .limit(1);
+
+  if (lastCreated) {
+    const gate = salaryCreateBlocked(lastCreated.createdAt);
+    if (gate.blocked) {
+      return NextResponse.json(
+        {
+          error: "salary_create_cooldown",
+          message: salaryCreateCooldownMessage(gate.reason),
+        },
+        { status: 429 },
+      );
+    }
+  }
+
   const [{ value: countForMonth }] = await db
     .select({ value: count() })
     .from(salaryEntries)
@@ -96,11 +120,11 @@ export async function POST(req: Request) {
       ),
     );
 
-  if (countForMonth >= MAX_ENTRIES_PER_MONTH) {
+  if (countForMonth >= MAX_ENTRIES_PER_PAYMENT_MONTH) {
     return NextResponse.json(
       {
         error: "duplicate_entry",
-        message: "Ya cargaste un sueldo para ese mes.",
+        message: "Ya cargaste un sueldo para ese mes de pago.",
       },
       { status: 409 },
     );

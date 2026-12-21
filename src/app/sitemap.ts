@@ -1,32 +1,39 @@
 import type { MetadataRoute } from "next";
-
-const siteUrl = process.env.AUTH_URL ?? "https://bench.com.ar";
+import { SITE_URL } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const now = new Date();
+
   return [
     {
-      url: siteUrl,
-      lastModified: new Date(),
+      url: SITE_URL,
+      lastModified: now,
       changeFrequency: "weekly",
       priority: 1,
     },
     {
-      url: `${siteUrl}/signup`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/como-funciona`,
+      lastModified: now,
       changeFrequency: "monthly",
-      priority: 0.6,
+      priority: 0.9,
     },
     {
-      url: `${siteUrl}/login`,
-      lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 0.4,
-    },
-    {
-      url: `${siteUrl}/companies`,
-      lastModified: new Date(),
+      url: `${SITE_URL}/companies`,
+      lastModified: now,
       changeFrequency: "weekly",
-      priority: 0.7,
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/signup`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.5,
+    },
+    {
+      url: `${SITE_URL}/login`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.3,
     },
   ];
 }

@@ -1,7 +1,7 @@
 {
   "name": "Bench",
   "short_name": "Bench",
-  "description": "Sueldos verificados y poder adquisitivo real en Argentina.",
+  "description": "Convertí tu sueldo a dólares blue e IPC, y compará con benchmarks de empresas verificadas en Argentina.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#fafaf9",
