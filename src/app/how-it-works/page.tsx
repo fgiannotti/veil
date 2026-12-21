@@ -6,12 +6,12 @@ export const metadata: Metadata = {
   title: "Cómo funciona",
   description:
     "Cómo Bench verifica emails laborales, publica sueldos anónimos y arma benchmarks salariales reales para el mercado tech en Argentina.",
-  alternates: { canonical: "/como-funciona" },
+  alternates: { canonical: "/how-it-works" },
   openGraph: {
     title: `Cómo funciona | ${SITE_NAME}`,
     description:
       "Verificación laboral, sueldos anónimos y benchmarks del mercado tech argentino.",
-    url: "/como-funciona",
+    url: "/how-it-works",
   },
 };
 
