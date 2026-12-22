@@ -104,7 +104,7 @@ export async function PATCH(req: Request, ctx: Ctx) {
 
   if (countForMonth >= 1) {
     return NextResponse.json(
-      { error: "duplicate_entry", message: "Ya cargaste un sueldo para ese mes." },
+      { error: "duplicate_entry", message: "Ya cargaste un sueldo para ese mes de pago." },
       { status: 409 },
     );
   }

@@ -1,12 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { LogoutButton } from "@/components/LogoutButton";
 
-export function SiteHeader() {
-  const { data: session } = useSession();
-  const loggedIn = Boolean(session?.profileId);
-
+export function SiteHeader({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin: boolean }) {
   return (
     <header className="border-b border-ink/10 bg-white">
       <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
@@ -28,21 +23,18 @@ export function SiteHeader() {
               <Link href="/companies" className="text-ink/70 hover:text-ink">
                 empresas
               </Link>
-              {session?.isAdmin ? (
+              {isAdmin ? (
                 <Link href="/admin/domains" className="text-ink/70 hover:text-ink">
                   admin
                 </Link>
               ) : null}
-              <button
-                className="text-ink/70 hover:text-ink"
-                type="button"
-                onClick={() => signOut({ callbackUrl: "/" })}
-              >
-                salir
-              </button>
+              <LogoutButton />
             </>
           ) : (
             <>
+              <Link href="/how-it-works" className="text-ink/70 hover:text-ink">
+                cómo funciona
+              </Link>
               <Link href="/companies" className="text-ink/70 hover:text-ink">
                 empresas
               </Link>

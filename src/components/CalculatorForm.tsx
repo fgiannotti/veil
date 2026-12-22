@@ -1,9 +1,17 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useState } from "react";
-import { RealWageChart } from "./RealWageChart";
 import { MonthInput } from "./MonthInput";
+
+const RealWageChart = dynamic(
+  () => import("./RealWageChart").then((mod) => mod.RealWageChart),
+  {
+    ssr: false,
+    loading: () => <div className="h-64 w-full animate-pulse rounded-md bg-ink/5" />,
+  },
+);
 import { formatArs, formatArsInput, formatUsd, parseArsInput } from "@/lib/currency";
 import { apiErrorMessage } from "@/lib/api-errors";
 import { currentYearMonth } from "@/lib/dates";

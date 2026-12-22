@@ -97,10 +97,10 @@ export function SalaryAmountField({
           {convertedArs != null && blueSell != null ? (
             <>
               ≈ {formatArs(convertedArs)} al blue del mes (
-              {formatArs(Math.round(blueSell))}/USD). Guardamos en ARS.
+              {formatArs(Math.round(blueSell))}/USD).
             </>
           ) : (
-            <>Convertimos al blue del mes de pago y guardamos en ARS.</>
+            <>Convertimos al blue del mes de pago.</>
           )}
         </p>
       ) : null}

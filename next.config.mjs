@@ -1,4 +1,11 @@
+import path from "node:path";
+import { createRequire } from "node:module";
+import { fileURLToPath } from "node:url";
 import nextPwa from "next-pwa";
+
+const require = createRequire(import.meta.url);
+const webpack = require("webpack");
+const root = path.dirname(fileURLToPath(import.meta.url));
 
 const withPWA = nextPwa({
   dest: "public",
@@ -12,6 +19,17 @@ const nextConfig = {
   reactStrictMode: true,
   experimental: {
     instrumentationHook: true,
+  },
+  webpack(config, { isServer }) {
+    if (!isServer) {
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(
+          /next[/\\]dist[/\\]build[/\\]polyfills[/\\]polyfill-module/,
+          path.join(root, "src/lib/empty-module.js"),
+        ),
+      );
+    }
+    return config;
   },
   async headers() {
     return [

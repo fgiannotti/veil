@@ -14,7 +14,9 @@ const API_ERROR_ES: Record<string, string> = {
   unknown_company: "Empresa desconocida",
   needs_verification: "Primero verificá tu email laboral",
   needs_salary_entry: "Cargá al menos un sueldo verificado para continuar",
-  duplicate_entry: "Ya cargaste un sueldo para ese mes",
+  duplicate_entry: "Ya cargaste un sueldo para ese mes de pago",
+  salary_create_cooldown:
+    "Ya cargaste un sueldo recientemente. Esperá al menos 30 días y un mes calendario distinto",
   salary_out_of_range: "Ese monto no es válido para esta posición",
   salary_too_low: "El monto es muy bajo para esta posición",
   salary_too_high: "El monto es muy alto para esta posición",
