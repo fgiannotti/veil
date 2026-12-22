@@ -40,9 +40,19 @@ export function clientIp(req: Request): string {
   return req.headers.get("x-real-ip") ?? "unknown";
 }
 
+export function rateLimitWaitMessage(retryAfterSec: number): string {
+  if (retryAfterSec < 60) {
+    const unit = retryAfterSec === 1 ? "segundo" : "segundos";
+    return `Demasiados intentos. Probá de nuevo en ${retryAfterSec} ${unit}.`;
+  }
+  const minutes = Math.ceil(retryAfterSec / 60);
+  const unit = minutes === 1 ? "minuto" : "minutos";
+  return `Demasiados intentos. Probá de nuevo en ${minutes} ${unit}.`;
+}
+
 export function rateLimitedResponse(retryAfterSec: number) {
   return {
-    body: { error: "rate_limited", message: "Demasiados intentos. Probá de nuevo en un rato." },
+    body: { error: "rate_limited", message: rateLimitWaitMessage(retryAfterSec) },
     init: {
       status: 429,
       headers: { "Retry-After": String(retryAfterSec) },

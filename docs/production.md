@@ -67,7 +67,7 @@ npm run db:migrate
 npm run indicators:refresh
 ```
 
-Optional cold-start seed (only if you have the cohort scripts/data):
+Cold-start seed (Sysarmy/Openqube ranges used by the GTM plan):
 
 ```bash
 npm run seed:sysarmy

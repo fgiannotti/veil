@@ -9,7 +9,7 @@ const API_ERROR_ES: Record<string, string> = {
   unauthorized: "No autorizado",
   forbidden: "Acceso denegado",
   internal: "Error interno. Probá de nuevo.",
-  rate_limited: "Demasiados intentos. Probá de nuevo en un rato.",
+  rate_limited: "Demasiados intentos. Probá de nuevo en unos minutos.",
   unknown_domain: "Ese dominio no está en nuestra lista de empresas verificadas",
   unknown_company: "Empresa desconocida",
   needs_verification: "Primero verificá tu email laboral",

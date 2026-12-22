@@ -13,6 +13,14 @@ export const users = authSchema.table("users", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
 });
 
+export const passwordResetTokens = authSchema.table("password_reset_tokens", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  userId: uuid("user_id").notNull(),
+  tokenHash: text("token_hash").notNull().unique(),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+});
+
 export const workEmailVerifications = authSchema.table("work_email_verifications", {
   id: uuid("id").defaultRandom().primaryKey(),
   profileId: uuid("profile_id").notNull(),

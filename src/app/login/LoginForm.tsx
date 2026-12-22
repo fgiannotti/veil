@@ -88,6 +88,11 @@ export function LoginForm({ googleEnabled }: { googleEnabled: boolean }) {
           {loading ? "Ingresando..." : "Entrar"}
         </button>
         {error ? <p className="text-sm text-red-600">{error}</p> : null}
+        <p className="text-sm">
+          <Link href="/forgot-password" className="underline text-ink/70">
+            Olvidé mi contraseña
+          </Link>
+        </p>
       </form>
       {googleEnabled ? (
         <button
