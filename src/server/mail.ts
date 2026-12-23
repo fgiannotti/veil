@@ -34,6 +34,45 @@ function transporter() {
   return cached;
 }
 
+export async function sendPasswordResetEmail(
+  to: string,
+  resetUrl: string,
+): Promise<void> {
+  const from = getEnv().smtpFrom;
+  await transporter().sendMail({
+    from,
+    to,
+    subject: "Restablecé tu contraseña de Bench",
+    text: `Para elegir una contraseña nueva, abrí este enlace (vence en 1 hora):
+
+${resetUrl}
+
+Si no pediste este cambio, podés ignorar este email.
+
+— Bench`,
+    html: `<p>Para elegir una contraseña nueva, abrí este enlace. Vence en 1 hora.</p>
+<p><a href="${resetUrl}">Restablecer contraseña</a></p>
+<p style="color:#666;font-size:12px">Si no pediste este cambio, podés ignorar este email.</p>`,
+  });
+}
+
+export async function sendGoogleAccountReminder(to: string): Promise<void> {
+  const from = getEnv().smtpFrom;
+  await transporter().sendMail({
+    from,
+    to,
+    subject: "Tu cuenta de Bench usa Google",
+    text: `Pediste restablecer la contraseña, pero esta cuenta entra con Google. Usá "Continuar con Google" en la pantalla de ingreso.
+
+Si no pediste esto, podés ignorar este email.
+
+— Bench`,
+    html: `<p>Pediste restablecer la contraseña, pero esta cuenta entra con Google.</p>
+<p>Usá <strong>Continuar con Google</strong> en la pantalla de ingreso.</p>
+<p style="color:#666;font-size:12px">Si no pediste esto, podés ignorar este email.</p>`,
+  });
+}
+
 export async function sendVerificationCode(to: string, code: string): Promise<void> {
   const from = getEnv().smtpFrom;
   await transporter().sendMail({

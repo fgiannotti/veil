@@ -86,6 +86,10 @@ export default async function DashboardPage() {
                 <Link href="/verify" className="underline">
                   Cambiar empresa
                 </Link>
+                <span className="mt-1 block text-xs text-ink/55">
+                  Si cambiás de empresa, los sueldos anteriores siguen asociados a la
+                  empresa anterior. La insignia actual pasa a la nueva.
+                </span>
               </span>
             </span>
           ) : (

@@ -2,6 +2,7 @@ import "dotenv/config";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { and, eq } from "drizzle-orm";
+import { normalizeSeedRole, normalizeSeedSeniority } from "../src/lib/seed-roles";
 import { resolveKnownCompany } from "../src/server/companies/domains";
 import { db, pool } from "../src/server/db/client";
 import { salaryEntries } from "../src/server/db/schema/data";
@@ -54,6 +55,16 @@ async function main() {
     }
 
     for (const r of rows) {
+      const role = normalizeSeedRole(r.role);
+      const seniority = normalizeSeedSeniority(r.seniority);
+      if (!role || !seniority) {
+        console.warn(
+          `Skipping row with unmapped role/seniority: ${JSON.stringify({ company: companyKey, role: r.role, seniority: r.seniority })}`,
+        );
+        skippedRows++;
+        continue;
+      }
+
       const amounts =
         r.netArs != null
           ? [r.netArs]
@@ -65,8 +76,8 @@ async function main() {
       for (const amount of amounts) {
         await db.insert(salaryEntries).values({
           profileId: data.sentinelProfileId,
-          role: r.role,
-          seniority: r.seniority,
+          role,
+          seniority,
           companyDomain: company.domain,
           companySizeBucket: company.sizeBucket,
           netArs: amount,

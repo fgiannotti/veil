@@ -1,8 +1,8 @@
-import { sql } from "drizzle-orm";
+import { desc, sql } from "drizzle-orm";
 import { db } from "@/server/db/client";
 import { economicIndicators } from "@/server/db/schema/data";
 import { fetchUsdBlue, fetchUsdBlueMonthlyHistory } from "@/server/indicators/usdBlue";
-import { getSeed } from "@/server/indicators/ipc";
+import { fetchIpcSeries, getSeed } from "@/server/indicators/ipc";
 import { firstOfMonth } from "@/lib/dates";
 
 /**
@@ -15,6 +15,7 @@ import { firstOfMonth } from "@/lib/dates";
 export async function refreshIndicators(): Promise<{
   seededRows: number;
   historyMonths: number;
+  ipcMonths: number;
   liveDate: string;
 }> {
   const seed = getSeed();
@@ -115,5 +116,50 @@ export async function refreshIndicators(): Promise<{
     console.warn("Live USD Blue fetch failed; seeded/history data still applied.", err);
   }
 
-  return { seededRows: seed.length, historyMonths, liveDate };
+  let ipcMonths = 0;
+  try {
+    const ipc = await fetchIpcSeries();
+    for (const point of ipc) {
+      const updated = await db
+        .update(economicIndicators)
+        .set({ ipcIndex: point.ipcIndex, updatedAt: sql`now()` })
+        .where(sql`${economicIndicators.date} = ${point.date}`)
+        .returning({ date: economicIndicators.date });
+      if (updated.length > 0) {
+        ipcMonths += 1;
+        continue;
+      }
+
+      const [prior] = await db
+        .select()
+        .from(economicIndicators)
+        .where(sql`${economicIndicators.date} < ${point.date}`)
+        .orderBy(desc(economicIndicators.date))
+        .limit(1);
+      if (!prior) continue;
+
+      await db.insert(economicIndicators).values({
+        date: point.date,
+        usdBlueBuy: prior.usdBlueBuy,
+        usdBlueSell: prior.usdBlueSell,
+        ipcIndex: point.ipcIndex,
+        source: prior.source,
+      });
+      ipcMonths += 1;
+    }
+
+    const latest = ipc[ipc.length - 1];
+    if (latest) {
+      // INDEC publishes with a lag. Months after the latest print keep that index
+      // so "today" does not fall back to the older bundled snapshot.
+      await db
+        .update(economicIndicators)
+        .set({ ipcIndex: latest.ipcIndex, updatedAt: sql`now()` })
+        .where(sql`${economicIndicators.date} > ${latest.date}`);
+    }
+  } catch (err) {
+    console.warn("Live IPC refresh failed; existing IPC values kept.", err);
+  }
+
+  return { seededRows: seed.length, historyMonths, ipcMonths, liveDate };
 }

@@ -79,7 +79,7 @@ tests/              Vitest (inflation, benchmark, verification)
    ```bash
    npm install
    npm run db:migrate
-   npm run indicators:refresh   # requires network; seeds IPC + fetches USD Blue
+   npm run indicators:refresh   # requires network; live IPC + USD Blue
    ```
 
    Optional demo data for local benchmarks (recommended):
@@ -172,7 +172,7 @@ GET /api/benchmark?role=...&seniority=...&companyDomain=globant.com
 ## Indicators
 
 - USD Blue: live, every refresh. Defaults to the public Bluelytics aggregator. Swap via `USD_BLUE_API_URL`.
-- IPC: seeded from `src/server/indicators/seed.json` (curated INDEC monthly index). The `fetchIpcSeries` adapter is the single seam to replace with a live INDEC source.
+- IPC: live national index from ArgentinaDatos, then datos.gob.ar. Falls back to `src/server/indicators/seed.json` if both fetches fail. Months after the latest INDEC print keep that index.
 
 Cron in production:
 
@@ -185,7 +185,7 @@ Or run locally: `npm run indicators:refresh`.
 
 ## Cold-start seeding (GTM)
 
-`npm run seed:sysarmy` imports Sysarmy survey data when available under `scripts/`. See script help/flags for details. Seeded rows use a sentinel `profile_id` and tagged `source` values so they can be re-run idempotently.
+`npm run seed:sysarmy` imports the Sysarmy/Openqube ranges in `scripts/sysarmy-seed-data.json`. Role titles are mapped onto the benchmark role ids. Seeded rows use a sentinel `profile_id` and tagged `source` values so they can be re-run idempotently.
 ## Out of scope (per spec)
 
 - Direct messaging

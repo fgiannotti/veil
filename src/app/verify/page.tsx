@@ -30,6 +30,7 @@ function VerifyPageInner() {
   const [stage, setStage] = useState<"start" | "confirm">("start");
   const [code, setCode] = useState("");
   const [domain, setDomain] = useState<string | null>(null);
+  const [currentDomain, setCurrentDomain] = useState<string | null>(null);
   const [leaving, setLeaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [unknownDomain, setUnknownDomain] = useState<string | null>(null);
@@ -41,6 +42,12 @@ function VerifyPageInner() {
   const pushTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    fetch("/api/verify/company")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { domain?: string | null } | null) => {
+        if (json?.domain) setCurrentDomain(json.domain);
+      })
+      .catch(() => undefined);
     return () => {
       if (leaveTimer.current) clearTimeout(leaveTimer.current);
       if (pushTimer.current) clearTimeout(pushTimer.current);
@@ -178,7 +185,17 @@ function VerifyPageInner() {
             <p className="text-xs font-medium uppercase tracking-wide text-ink/50">
               {stage === "confirm" ? "Paso 2 de 2" : "Paso 1 de 2"}
             </p>
-            <h1 className="mt-1 text-xl font-semibold">Verificá tu email laboral</h1>
+            <h1 className="mt-1 text-xl font-semibold">
+              {currentDomain ? "Cambiar empresa" : "Verificá tu email laboral"}
+            </h1>
+            {currentDomain && stage === "start" ? (
+              <p className="mt-2 text-sm text-ink/70">
+                Hoy estás verificado en <strong>@{currentDomain}</strong>. Si confirmás
+                otro email laboral, los sueldos anteriores siguen asociados a{" "}
+                <strong>@{currentDomain}</strong>. La insignia actual pasa a la empresa
+                nueva.
+              </p>
+            ) : null}
             <p className="mt-2 text-sm text-ink/70">
               {stage === "confirm" ? (
                 <>
