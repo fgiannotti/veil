@@ -1,14 +1,16 @@
+import Image from "next/image";
 import Link from "next/link";
 import { LogoutButton } from "@/components/LogoutButton";
 
 export function SiteHeader({ loggedIn, isAdmin }: { loggedIn: boolean; isAdmin: boolean }) {
   return (
     <header className="border-b border-ink/10 bg-white">
-      <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3">
-        <Link href="/" className="font-semibold tracking-tight text-ink">
+      <div className="mx-auto flex max-w-3xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-3">
+        <Link href="/" className="inline-flex shrink-0 items-center gap-2 font-semibold tracking-tight text-ink">
+          <Image src="/icon-192.svg" alt="" width={28} height={28} unoptimized className="h-7 w-7" />
           bench
         </Link>
-        <nav className="flex items-center gap-3 text-sm">
+        <nav className="flex flex-wrap items-center gap-3 text-sm">
           {loggedIn ? (
             <>
               <Link href="/dashboard" className="text-ink/70 hover:text-ink">

@@ -1,7 +1,70 @@
-import { asc, desc, gte, lte } from "drizzle-orm";
+import { asc, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { todayFirstOfMonth } from "@/lib/dates";
 import { db } from "@/server/db/client";
 import { economicIndicators } from "@/server/db/schema/data";
+import { fetchUsdBlue } from "@/server/indicators/usdBlue";
+
+const LIVE_BLUE_TTL_MS = 15 * 60 * 1000;
+let lastLiveBlueSync = 0;
+let liveBlueSync: Promise<void> | null = null;
+
+/**
+ * Keep the current month's blue aligned with the live quote.
+ * Production can otherwise keep serving the last refreshed month for weeks.
+ */
+export async function syncCurrentMonthBlue(): Promise<void> {
+  if (Date.now() - lastLiveBlueSync < LIVE_BLUE_TTL_MS) return;
+  if (liveBlueSync) return liveBlueSync;
+
+  liveBlueSync = (async () => {
+    try {
+      const quote = await fetchUsdBlue();
+      const today = todayFirstOfMonth();
+      const [existing] = await db
+        .select()
+        .from(economicIndicators)
+        .where(eq(economicIndicators.date, today))
+        .limit(1);
+
+      let ipcIndex = existing?.ipcIndex;
+      if (ipcIndex == null) {
+        const [prior] = await db
+          .select()
+          .from(economicIndicators)
+          .orderBy(desc(economicIndicators.date))
+          .limit(1);
+        ipcIndex = prior?.ipcIndex;
+      }
+      if (ipcIndex == null) return;
+
+      await db
+        .insert(economicIndicators)
+        .values({
+          date: today,
+          usdBlueBuy: quote.buy,
+          usdBlueSell: quote.sell,
+          ipcIndex,
+          source: "live",
+        })
+        .onConflictDoUpdate({
+          target: economicIndicators.date,
+          set: {
+            usdBlueBuy: quote.buy,
+            usdBlueSell: quote.sell,
+            source: "live",
+            updatedAt: sql`now()`,
+          },
+        });
+      lastLiveBlueSync = Date.now();
+    } catch (err) {
+      console.warn("Live USD Blue sync failed; stored rate kept.", err);
+    } finally {
+      liveBlueSync = null;
+    }
+  })();
+
+  return liveBlueSync;
+}
 
 /** True when both dates are first-of-month strings in the same YYYY-MM. */
 export function sameCalendarMonth(a: string, b: string): boolean {
@@ -51,6 +114,10 @@ export function resolveIndicatorForDate(
  * Throws if the indicators table has no usable row for that date.
  */
 export async function indicatorAtOrBefore(date: string): Promise<IndicatorRow> {
+  if (sameCalendarMonth(date, todayFirstOfMonth())) {
+    await syncCurrentMonthBlue();
+  }
+
   const [before] = await db
     .select()
     .from(economicIndicators)
@@ -78,6 +145,7 @@ export async function indicatorAtOrBefore(date: string): Promise<IndicatorRow> {
  * current calendar month, not merely the newest row in the DB.
  */
 export async function latestIndicator(): Promise<IndicatorRow> {
+  await syncCurrentMonthBlue();
   const target = todayFirstOfMonth();
   try {
     return await indicatorAtOrBefore(target);
