@@ -38,7 +38,7 @@ interface Result {
 }
 
 export function CalculatorForm({ loggedIn = false }: { loggedIn?: boolean }) {
-  const [arsRaw, setArsRaw] = useState("500.000");
+  const [arsRaw, setArsRaw] = useState("2.000.000");
   const [month, setMonth] = useState(currentYearMonth);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -89,7 +89,7 @@ export function CalculatorForm({ loggedIn = false }: { loggedIn?: boolean }) {
               setArsRaw(formatArsInput(e.target.value));
               clearResult();
             }}
-            placeholder="1.500.000"
+            placeholder="2.000.000"
           />
         </div>
         <div>
